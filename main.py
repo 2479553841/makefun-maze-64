@@ -155,9 +155,11 @@ def main():
             data = fh.read()
         answers = solve(data)
         os.makedirs(out_dir, exist_ok=True)
-        # The grader reads outputs as another user: files must be
-        # world-readable whatever this machine's umask is.
-        os.chmod(out_dir, 0o755)
+        # NOTE: do NOT chmod the output directory. The grader's /output is
+        # a root-owned mount, so os.chmod(out_dir, ...) raises EPERM and
+        # the program exits 1 in the grader. The output FILE chmod below
+        # (0o644) is fine and stays: files must be world-readable whatever
+        # this machine's umask is.
         stem = case[:-3] if case.endswith(".in") else case
         out_path = os.path.join(out_dir, stem + ".out")
         with open(out_path, "wb") as fh:
